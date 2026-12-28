@@ -1,0 +1,6 @@
+opt/rkrobot-llm/bin/rkrobot-llm
+opt/rkrobot-llm/bin/rkrobot-llm-demo
+usr/lib/systemd/system/rkrobot-llm.service
+usr/lib/systemd/system-preset/20-rkrobot-llm.preset
+usr/share/doc/rkrobot-llm/README.md
+etc/rkrobot-llm/config.yaml

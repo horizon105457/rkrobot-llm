@@ -1,0 +1,22 @@
+#!/bin/sh
+set -e
+# The runtime opens the RKNPU primary DRM node, assigned to a dedicated group
+# by the packaged udev rule. Installation neither enables nor starts this
+# standby service; use systemctl start/stop explicitly when needed.
+if ! getent group rkrobot-llm >/dev/null; then
+    addgroup --system rkrobot-llm
+fi
+if ! getent passwd rkrobot-llm >/dev/null; then
+    adduser --system --ingroup rkrobot-llm --no-create-home --home /nonexistent --shell /usr/sbin/nologin rkrobot-llm
+fi
+if getent group render >/dev/null; then
+    usermod -aG render rkrobot-llm || true
+fi
+case "$1" in
+    configure|abort-upgrade|abort-remove|abort-deconfigure)
+        if [ -z "${DPKG_ROOT:-}" ] && [ -d /run/systemd/system ]; then
+            systemctl --system daemon-reload >/dev/null || true
+        fi
+        ;;
+esac
+#DEBHELPER#

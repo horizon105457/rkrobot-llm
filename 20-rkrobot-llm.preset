@@ -1,0 +1,2 @@
+# Standby capability: administrators may explicitly enable it when needed.
+disable rkrobot-llm.service

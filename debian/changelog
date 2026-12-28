@@ -1,0 +1,17 @@
+rkrobot-llm (1.1.2) noble; urgency=medium
+
+  * License project-owned code under Apache-2.0. Keep vendor inputs separate.
+
+ -- RoboForge Build <build@roboforge.invalid>  Mon, 28 Dec 2026 01:52:53 +0000
+
+rkrobot-llm (1.1.1) noble; urgency=medium
+
+  * Include source provenance and the GPL-3.0-or-later notice.
+
+ -- RoboForge Build <build@roboforge.invalid>  Sun, 27 Dec 2026 09:00:00 +0000
+
+rkrobot-llm (1.1.0) unstable; urgency=medium
+
+  * Separate text-only RKLLM serving from operator-managed model bundles.
+
+ -- RoboForge Build <build@roboforge.invalid>  Tue, 15 Dec 2026 04:30:00 +0800

@@ -1,0 +1,32 @@
+name: Native checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install host dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential libssl-dev
+      - name: Test service, client and converter without the SDK
+        run: |
+          make check
+          python3 -B -m unittest discover -s host
+      - name: Check the model-free install defaults
+        run: |
+          grep -q -- '--no-start --no-enable' debian/rules
+          grep -qx 'disable rkrobot-llm.service' 20-rkrobot-llm.preset
+          assets=$(git ls-files '*.rkllm' '*.rknn' '*.onnx' '*.safetensors' '*.deb')
+          test -z "$assets" || { echo "Unexpected model or package in source tree"; exit 1; }

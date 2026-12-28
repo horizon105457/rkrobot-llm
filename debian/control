@@ -1,0 +1,12 @@
+Source: rkrobot-llm
+Section: misc
+Priority: optional
+Standards-Version: 4.7.0
+Maintainer: RoboForge Build <build@roboforge.invalid>
+Rules-Requires-Root: no
+Build-Depends: debhelper-compat (= 13), rockchip-rkllm-dev (>= 1.2.3), libssl-dev, libssl-dev:native, g++:native
+
+Package: rkrobot-llm
+Architecture: arm64
+Depends: ${shlibs:Depends}, ${misc:Depends}, rockchip-rkllm (>= 1.2.3), rockchip-npu-access, adduser
+Description: On-device LLM service over AF_UNIX HTTP

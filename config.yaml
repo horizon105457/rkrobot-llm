@@ -1,0 +1,13 @@
+# Runtime configuration for the on-device LLM service.
+model_dir: /usr/share/roboforge/models/llm
+context_length: 4096
+# Read once at startup; restart the service after editing the installed file.
+# top_k=1 selects greedy sampling.
+max_new_tokens: 256
+temperature: 0.2
+top_p: 0.9
+top_k: 1
+repeat_penalty: 1.0
+socket: /run/rkrobot/llm/llm.sock
+max_concurrency: 1
+request_timeout_s: 120

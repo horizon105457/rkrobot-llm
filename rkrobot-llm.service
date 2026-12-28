@@ -1,0 +1,28 @@
+[Unit]
+Description=RK Robot on-device LLM service
+
+[Service]
+Type=exec
+User=rkrobot-llm
+Group=rkrobot-llm
+SupplementaryGroups=render rknpu
+RuntimeDirectory=rkrobot/llm
+RuntimeDirectoryMode=0750
+# Preserve this service's directory for clients that bind-mount it.
+RuntimeDirectoryPreserve=yes
+Environment=OMP_WAIT_POLICY=PASSIVE
+UMask=0007
+ExecStart=/opt/rkrobot-llm/bin/rkrobot-llm --config /etc/rkrobot-llm/config.yaml
+TimeoutStartSec=150
+TimeoutStopSec=15
+KillSignal=SIGTERM
+KillMode=control-group
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+DevicePolicy=closed
+DeviceAllow=char-drm rw
+
+[Install]
+WantedBy=multi-user.target

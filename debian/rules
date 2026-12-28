@@ -1,0 +1,25 @@
+#!/usr/bin/make -f
+include /usr/share/dpkg/default.mk
+ifneq ($(DEB_BUILD_GNU_TYPE),$(DEB_HOST_GNU_TYPE))
+export CC = $(DEB_HOST_GNU_TYPE)-gcc
+export CXX = $(DEB_HOST_GNU_TYPE)-g++
+export PKG_CONFIG = $(DEB_HOST_GNU_TYPE)-pkg-config
+endif
+%:
+	dh $@
+
+override_dh_auto_test:
+	# These pure contract tests need no RKLLM runtime or device. Build them for
+	# the build machine; the service itself still uses the target compiler.
+	$(MAKE) check BUILD_CXX=$(DEB_BUILD_GNU_TYPE)-g++
+	$(DEB_BUILD_GNU_TYPE)-g++ -std=c++17 -Wall -Wextra -Werror -I. tests/test-engine.cpp engine.cpp -pthread -o test-engine-build
+	./test-engine-build
+
+override_dh_auto_install:
+	$(MAKE) DESTDIR=$(CURDIR)/debian/tmp install
+
+override_dh_installsystemd:
+	dh_installsystemd --no-start --no-enable
+
+override_dh_compress:
+	dh_compress -XREADME.md
