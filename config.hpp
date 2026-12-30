@@ -31,7 +31,8 @@ struct Manifest {
 };
 
 bool load_config(const std::string& path, Config& config, std::string& error);
-bool verify_model_dir(const std::string& dir, Manifest& manifest, std::string& error);
+bool verify_model_dir(const std::string& dir, const std::string& target,
+                      Manifest& manifest, std::string& error);
 
 }  // namespace rkrobot
 

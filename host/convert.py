@@ -20,7 +20,7 @@ def convert(args, model):
     llm = RKLLM()
     checked(llm.load_huggingface, model=str(args.source.resolve()), device=args.device)
     checked(llm.build, do_quantization=True, quantized_dtype="w8a8", quantized_algorithm="normal",
-            optimization_level=1, target_platform="rk3588", num_npu_core=1, max_context=4096,
+            optimization_level=1, target_platform=args.platform, num_npu_core=1, max_context=4096,
             dataset=str(args.dataset.resolve()))
     checked(llm.export_rkllm, export_path=str(model))
 
@@ -30,6 +30,7 @@ def main(argv=None):
     p.add_argument("source", type=Path, help="local Hugging Face model directory")
     p.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
     p.add_argument("--dataset", type=Path, required=True, help="RKLLM calibration JSON")
+    p.add_argument("--platform", choices=("rk3588", "rk3576"), default="rk3588")
     p.add_argument("--name", required=True)
     p.add_argument("--revision", type=int, required=True)
     p.add_argument("--notice", type=Path, required=True)
@@ -62,7 +63,7 @@ def main(argv=None):
             for chunk in iter(lambda: stream.read(1 << 20), b""):
                 sha.update(chunk)
         manifest = {
-            "model": args.name, "revision": args.revision, "platform": "rk3588",
+            "model": args.name, "revision": args.revision, "platform": args.platform,
             "runtime": "1.2.3", "npu_cores": 1, "dtype": "w8a8",
             "artifacts": {model.name: {"bytes": model.stat().st_size, "sha256": sha.hexdigest()}},
         }

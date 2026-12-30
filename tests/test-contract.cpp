@@ -94,17 +94,29 @@ bool test_model_integrity() {
     write("manifest.json", valid);
     rkrobot::Manifest manifest;
     std::string error;
-    if (!rkrobot::verify_model_dir(directory, manifest, error)) return false;
+    if (!rkrobot::verify_model_dir(directory, "rk3588", manifest, error)) return false;
+    if (rkrobot::verify_model_dir(directory, "rk3576", manifest, error)) return false;
+    std::string dual = valid;
+    dual.replace(dual.find("rk3588"), 6, "rk3576");
+    const std::string field = "\"npu_cores\":";
+    const auto pos = dual.find(field) + field.size();
+    dual[pos] = '2';
+    write("manifest.json", dual);
+    if (!rkrobot::verify_model_dir(directory, "rk3576", manifest, error)) return false;
+    dual[pos] = '3';
+    write("manifest.json", dual);
+    if (rkrobot::verify_model_dir(directory, "rk3576", manifest, error)) return false;
+    write("manifest.json", valid);
     // Same size: the old stat-only implementation incorrectly accepted this.
     write("model.rkllm", "abd");
-    if (rkrobot::verify_model_dir(directory, manifest, error) || error.find("sha256 mismatch") == std::string::npos) return false;
+    if (rkrobot::verify_model_dir(directory, "rk3588", manifest, error) || error.find("sha256 mismatch") == std::string::npos) return false;
     write("model.rkllm", "abc");
     for (const std::string& invalid : {prefix + "{}}",
             std::string(valid).replace(valid.find("rk3588"), 6, "rk3568"),
             std::string(valid).replace(valid.find("1.2.3"), 5, "1.0.0"),
             prefix + "{\"model.rkllm\":{\"bytes\":3},\"vision.rknn\":" + entry + "}}"}) {
         write("manifest.json", invalid);
-        if (rkrobot::verify_model_dir(directory, manifest, error)) return false;
+        if (rkrobot::verify_model_dir(directory, "rk3588", manifest, error)) return false;
     }
     return true;
 }

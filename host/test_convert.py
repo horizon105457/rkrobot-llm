@@ -43,6 +43,14 @@ class ExportTest(unittest.TestCase):
         Path(export_path).write_bytes(b"example")
         return 0
 
+    def test_platform(self):
+        with self.assertRaises(SystemExit), patch("sys.stderr"):
+            convert.main(self.args + ["--platform", "unknown"])
+        convert.main(self.args + ["--platform", "rk3576"])
+        data = json.loads((self.out / "manifest.json").read_text())
+        self.assertEqual(data["platform"], "rk3576")
+        self.assertEqual(self.tool.build.call_args.kwargs["target_platform"], data["platform"])
+
     def test_bundle(self):
         convert.main(self.args)
         data = json.loads((self.out / "manifest.json").read_text())
@@ -50,6 +58,7 @@ class ExportTest(unittest.TestCase):
         self.assertEqual(data["artifacts"], {self.name: {
             "bytes": 7, "sha256": hashlib.sha256(b"example").hexdigest()}})
         self.assertEqual(data["revision"], 2)
+        self.assertEqual(data["platform"], "rk3588")
         self.assertEqual(data["npu_cores"], 1)
         self.assertEqual((self.out / "NOTICE").read_text(), "fixture")
         with self.assertRaises(SystemExit), patch("sys.stderr"):

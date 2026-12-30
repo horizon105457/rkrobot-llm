@@ -10,6 +10,7 @@
 #include <cstdio>
 #include <cstring>
 #include <ctime>
+#include <fstream>
 #include <string>
 #include <sys/socket.h>
 #include <sys/stat.h>
@@ -18,6 +19,24 @@
 #include <unistd.h>
 
 namespace {
+
+std::string model_platform() {
+    std::ifstream dt("/sys/firmware/devicetree/base/compatible", std::ios::binary);
+    std::string id, target;
+    while (std::getline(dt, id, '\0')) {
+        std::string candidate;
+        if (id == "rockchip,rk3576")
+            candidate = "rk3576";
+        else if (id == "rockchip,rk3588s" || id == "rockchip,rk3588")
+            candidate = "rk3588";
+        else
+            continue;
+        if (!target.empty() && target != candidate)
+            return {};
+        target = candidate;
+    }
+    return target;
+}
 
 volatile std::sig_atomic_t g_stop = 0;
 
@@ -245,7 +264,7 @@ int main(int argc, char** argv) {
     }
 
     rkrobot::Manifest manifest;
-    if (!rkrobot::verify_model_dir(config.model_dir, manifest, error)) {
+    if (!rkrobot::verify_model_dir(config.model_dir, model_platform(), manifest, error)) {
         std::fprintf(stderr, "model error: %s\n", error.c_str());
         return 1;
     }

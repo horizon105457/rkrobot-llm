@@ -207,7 +207,8 @@ bool load_config(const std::string& path, Config& config, std::string& error) {
     return true;
 }
 
-bool verify_model_dir(const std::string& dir, Manifest& manifest, std::string& error) {
+bool verify_model_dir(const std::string& dir, const std::string& target,
+                      Manifest& manifest, std::string& error) {
     std::string text;
     if (!read_file(dir + "/manifest.json", text, error)) {
         return false;
@@ -225,9 +226,10 @@ bool verify_model_dir(const std::string& dir, Manifest& manifest, std::string& e
         error = "manifest is missing model/platform/npu_cores";
         return false;
     }
-    if (model->string.empty() || platform->string != "rk3588" || !cores->is_integer ||
-        cores->integer < 1 || cores->integer > 3) {
-        error = "expected an RK3588 model converted for 1-3 NPU cores";
+    const int limit = target == "rk3576" ? 2 : target == "rk3588" ? 3 : 0;
+    if (model->string.empty() || platform->string != target || !cores->is_integer ||
+        cores->integer < 1 || cores->integer > limit) {
+        error = "unsupported platform or NPU core count for this device";
         return false;
     }
     manifest = {};

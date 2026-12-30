@@ -1,4 +1,10 @@
-# RKRobot LLM for RK3588
+# RKRobot LLM for RK3588 and RK3576
+
+Use --platform rk3576 with host/convert.py for RK3576. The converter defaults
+to rk3588, including RK3588S. The service and --check read the running device
+tree and reject missing, unknown or incompatible targets before opening the NPU.
+For offline checks expose the target's NUL-separated compatible property under
+/sys/firmware/devicetree/base. RK3576 hardware execution remains unverified.
 
 This repository maintains the text service, client and host conversion tools.
 The ARM64 package contains the service and client. Products supply the model
